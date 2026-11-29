@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  user
+  admin
+}
+
+model User {
+  id           Int    @id @default(autoincrement())
+  name         String
+  email        String @unique
+  passwordHash String
+  role         Role   @default(user)
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  products Product[]
+}
+
+model Product {
+  id            Int                @id @default(autoincrement())
+  name          String
+  price         Decimal            @db.Decimal(12, 2)
+  stockQuantity Int                @default(0)
+  categoryId    Int
+  category      Category           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  attributes    ProductAttribute[]
+
+  @@index([categoryId])
+}
+
+model ProductAttribute {
+  id        Int     @id @default(autoincrement())
+  productId Int
+  name      String
+  value     String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, name])
+}
